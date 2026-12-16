@@ -1,4 +1,6 @@
 *
 !private/
 !public/
+!public/gambar/
+!public/gambar/*.png
 !.gitignore
