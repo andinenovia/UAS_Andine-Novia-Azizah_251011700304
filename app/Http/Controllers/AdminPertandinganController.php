@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Pertandingan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 
 class AdminPertandinganController extends Controller
 {
+    // Menampilkan seluruh jadwal pertandingan
     public function index()
     {
         $pertandingans = Pertandingan::latest()->get();
@@ -16,11 +17,13 @@ class AdminPertandinganController extends Controller
         return view('admin.pertandingan.index', compact('pertandingans'));
     }
 
+    // Menampilkan form tambah jadwal
     public function create()
     {
         return view('admin.pertandingan.create');
     }
 
+    // Menyimpan jadwal pertandingan
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -33,8 +36,11 @@ class AdminPertandinganController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')
-                ->store('gambar-pertandingan', 'public');
+            $namaGambar = time() . '_' . $request->file('gambar')->getClientOriginalName();
+
+            $request->file('gambar')->move(public_path('gambar'), $namaGambar);
+
+            $validated['gambar'] = 'gambar/' . $namaGambar;
         }
 
         Pertandingan::create($validated);
@@ -43,11 +49,13 @@ class AdminPertandinganController extends Controller
             ->with('success', 'Jadwal pertandingan berhasil ditambahkan.');
     }
 
+    // Menampilkan form edit jadwal
     public function edit(Pertandingan $pertandingan)
     {
         return view('admin.pertandingan.edit', compact('pertandingan'));
     }
 
+    // Memperbarui jadwal pertandingan
     public function update(Request $request, Pertandingan $pertandingan)
     {
         $validated = $request->validate([
@@ -64,12 +72,21 @@ class AdminPertandinganController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
+            // Hapus gambar lama
             if ($pertandingan->gambar) {
-                Storage::disk('public')->delete($pertandingan->gambar);
+                $gambarLama = public_path('gambar/' . basename($pertandingan->gambar));
+
+                if (File::exists($gambarLama)) {
+                    File::delete($gambarLama);
+                }
             }
 
-            $validated['gambar'] = $request->file('gambar')
-                ->store('gambar-pertandingan', 'public');
+            // Simpan gambar baru
+            $namaGambar = time() . '_' . $request->file('gambar')->getClientOriginalName();
+
+            $request->file('gambar')->move(public_path('gambar'), $namaGambar);
+
+            $validated['gambar'] = 'gambar/' . $namaGambar;
         }
 
         $pertandingan->update($validated);
@@ -78,10 +95,15 @@ class AdminPertandinganController extends Controller
             ->with('success', 'Jadwal pertandingan berhasil diperbarui.');
     }
 
+    // Menghapus jadwal pertandingan
     public function destroy(Pertandingan $pertandingan)
     {
         if ($pertandingan->gambar) {
-            Storage::disk('public')->delete($pertandingan->gambar);
+            $gambar = public_path('gambar/' . basename($pertandingan->gambar));
+
+            if (File::exists($gambar)) {
+                File::delete($gambar);
+            }
         }
 
         $pertandingan->delete();

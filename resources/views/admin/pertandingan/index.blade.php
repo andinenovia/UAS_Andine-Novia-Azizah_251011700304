@@ -259,10 +259,10 @@
                         </td>
 
                         <td>
-                            @if($item->gambar)
-                                <img src="{{ asset('storage/'.$item->gambar) }}"
-                                     class="event-image"
-                                     alt="Gambar event">
+                            @if($item->gambar && file_exists(public_path('gambar/' . basename($item->gambar))))
+                                <img src="{{ asset('gambar/' . basename($item->gambar)) }}"
+                                    class="event-image"
+                                    alt="Gambar event">
                             @else
                                 <div class="no-image">
                                     <i class="bi bi-trophy"></i>

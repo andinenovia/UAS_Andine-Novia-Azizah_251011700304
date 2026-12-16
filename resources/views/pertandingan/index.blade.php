@@ -291,9 +291,9 @@
 
                     <div class="match-card">
 
-                        @if ($pertandingan->gambar)
+                        @if ($pertandingan->gambar && file_exists(public_path('gambar/' . basename($pertandingan->gambar))))
                             <img class="match-image"
-                                src="{{ asset('storage/' . $pertandingan->gambar) }}"
+                                src="{{ asset('gambar/' . basename($pertandingan->gambar)) }}"
                                 alt="{{ $pertandingan->nama_event }}">
                         @else
                             <div class="image-placeholder">🏆</div>

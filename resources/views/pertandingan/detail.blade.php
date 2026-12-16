@@ -235,9 +235,9 @@
 
         <div class="detail-card">
 
-            @if($pertandingan->gambar && file_exists(public_path('storage/' . $pertandingan->gambar)))
+            @if($pertandingan->gambar && file_exists(public_path('gambar/' . basename($pertandingan->gambar))))
                 <img
-                    src="{{ asset('storage/' . $pertandingan->gambar) }}"
+                    src="{{ asset('gambar/' . basename($pertandingan->gambar)) }}"
                     alt="{{ $pertandingan->nama_event }}"
                     class="event-image"
                 >

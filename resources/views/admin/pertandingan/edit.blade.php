@@ -143,7 +143,6 @@
     }
 </style>
 
-{{-- HEADER --}}
 <div class="form-header">
     <span class="badge rounded-pill mb-2"
           style="background:rgba(255,255,255,.15);color:white;">
@@ -154,7 +153,6 @@
     <p>Perbarui informasi pertandingan yang tersimpan di ArenaMatch.</p>
 </div>
 
-{{-- FORM --}}
 <div class="form-container">
 
     <h5 class="form-section-title">
@@ -168,8 +166,10 @@
 
     @if($errors->any())
         <div class="alert alert-danger">
-            <strong><i class="bi bi-exclamation-circle me-1"></i>
-                Periksa kembali data yang dimasukkan:</strong>
+            <strong>
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Periksa kembali data yang dimasukkan:
+            </strong>
             <ul class="mb-0 mt-2">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -203,8 +203,8 @@
             </label>
 
             <div class="mb-3">
-                @if($pertandingan->gambar)
-                    <img src="{{ asset('storage/'.$pertandingan->gambar) }}"
+                @if($pertandingan->gambar && file_exists(public_path('gambar/' . basename($pertandingan->gambar))))
+                    <img src="{{ asset('gambar/' . basename($pertandingan->gambar)) }}"
                          alt="Gambar event"
                          class="current-image">
                 @else
